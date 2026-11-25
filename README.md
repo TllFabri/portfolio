@@ -10,7 +10,7 @@ Meu site pessoal de apresentação: quem sou, projetos, experiência, competênc
 - Tema claro/escuro, que lembra a escolha do visitante
 - Idioma português/inglês (PT/EN)
 - Animação de abertura e animações ao rolar a página
-- Filtro de projetos (Backend / Frontend)
+- Filtro de projetos (Dados / Backend / Frontend)
 - Botão para copiar o e-mail e download do currículo em PDF
 - Respeita a preferência de "reduzir movimento" do sistema
 

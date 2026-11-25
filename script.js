@@ -175,29 +175,30 @@ const translations = {
 
     "hero.tag": "Hello, world! I'm",
     "hero.desc":
-      "Systems Analysis and Development student focused on <strong>backend with Java and Spring Boot</strong>. I build REST APIs with relational databases and enjoy turning data into useful solutions.",
+      "Systems Analysis and Development student and IT intern focused on <strong>data, dashboards and automation</strong>. I turn raw data into useful information for decision-making, using Python, SQL and APIs.",
     "hero.btnProjects": "See projects",
     "hero.btnContact": "Get in touch",
     "hero.btnCv": "📄 Download résumé",
-    "hero.location": "📍 Juiz de Fora, Brazil · open to on-site or remote internships",
+    "hero.location": "📍 Juiz de Fora, Brazil · remote IT intern",
 
     "about.title": "About me",
     "about.p1":
-      "I'm a <strong>4th-semester Systems Analysis and Development student at Universidade Estácio de Sá</strong>, specializing in backend development. I build layered REST APIs with relational database persistence, and I've built a credit risk analysis system using public data from Brazil's Federal Revenue Service.",
+      "I'm a <strong>4th-semester Systems Analysis and Development student at Universidade Estácio de Sá</strong> and an <strong>IT intern at a business consulting firm</strong>, where I work with data organization and cleaning, reports, dashboards and process automation.",
     "about.p2":
-      "I currently work in the credit industry, which has given me a good understanding of how the business works and how clear communication makes a difference when solving problems.",
+      "My foundation is backend: APIs, databases and Python. That's what I used to build a credit risk analysis system from Brazil's Federal Revenue public data, from data processing all the way to lookups in a web interface.",
     "about.p3":
-      "I'm looking for a <strong>backend internship</strong>, on-site in Juiz de Fora or remote, to keep learning and contribute to a real team.",
+      "I've also worked in the credit industry, which gave me business sense and showed me how well-organized data and clear communication lead to better decisions.",
     "about.stat1": "semester of college",
     "about.stat2": "published projects",
-    "about.stat3": "languages studied",
+    "about.stat3": "courses completed",
     "about.stat4": "expected graduation",
 
     "projects.title": "Projects",
     "projects.all": "All",
+    "projects.data": "Data",
     "projects.more": "See all my repositories at",
     "p1.title": "Credit Risk Analysis",
-    "p1.sub": "CNPJ Lookup",
+    "p1.sub": "CNPJ Lookup · public data processing",
     "p1.li1":
       "Company lookup by CNPJ (Brazilian company ID), view of the partners and managers board (QSA) and identification of corporate links.",
     "p1.li2":
@@ -214,12 +215,17 @@ const translations = {
     "p4.li1": "Responsive website for an artisan coffee shop with brand presentation, full menu and location.",
 
     "exp.title": "Experience",
+    "expI.date": "Dec 2026 – present",
+    "expI.role": "IT Intern",
+    "expI.org": "Business consulting firm (remote)",
+    "expI.desc":
+      "Support with data organization and cleaning, reporting, dashboard creation and automation development with APIs and webhooks. Task and project management on Trello and daily alignment and delivery follow-up meetings.",
     "exp0.date": "project-based",
     "exp0.role": "Freelance Web Developer",
     "exp0.org": "Local businesses",
     "exp0.desc":
       "Freelance projects for local businesses: building responsive websites, understanding each client's needs and delivering a published, ready-to-use solution.",
-    "exp1.date": "Jun 2026 – present",
+    "exp1.date": "Jun 2026 – Nov 2026",
     "exp1.role": "Telemarketing Agent",
     "exp1.desc":
       "Customer service at a credit company, answering questions and logging requests in a structured way in the system, focusing on clear communication and problem solving.",
@@ -229,6 +235,8 @@ const translations = {
       "Supported production, kept the workspace organized and controlled ingredients, developing discipline, punctuality and teamwork.",
 
     "skills.title": "Skills",
+    "skills.data": "Data & automation",
+    "skills.learning": "Learning now 🌱",
     "skills.lang": "Languages",
     "skills.frameworks": "Frameworks & libraries",
     "skills.backend": "Backend & data",
@@ -244,10 +252,11 @@ const translations = {
     "edu.title": "Education & courses",
     "edu.course": "Systems Analysis and Development",
     "edu.desc": "Undergraduate, in progress (4th semester) · Evening classes · Expected graduation: December 2027",
+    "edu.allCerts": "See all certificates ↗",
 
     "contact.title": "Contact",
     "contact.btnCv": "📄 Résumé (PDF)",
-    "contact.text": "I'm open to backend internship opportunities. Feel free to send me a message!",
+    "contact.text": "Want to talk about data, dashboards or automation? Feel free to send me a message!",
 
     "footer.rights": "All rights reserved.",
     "footer.top": "↑ top",
@@ -255,13 +264,13 @@ const translations = {
 };
 
 const typedPhrases = {
-  pt: ["Desenvolvedor Backend Java", "Spring Boot & APIs REST", "Estudante de ADS", "Buscando estágio 🚀"],
-  en: ["Backend Java Developer", "Spring Boot & REST APIs", "Systems Development Student", "Looking for an internship 🚀"],
+  pt: ["Dados & Automação", "Python · SQL · APIs", "Estagiário de TI", "Estudante de ADS 🚀"],
+  en: ["Data & Automation", "Python · SQL · APIs", "IT Intern", "Systems Development Student 🚀"],
 };
 
 const uiTexts = {
   pt: {
-    title: "Thiago Fabri | Desenvolvedor Backend Java",
+    title: "Thiago Fabri | Dados e Automação",
     copied: "E-mail copiado! ✔",
     langLabel: "Switch to English",
     themeLabel: "Alternar tema claro/escuro",
@@ -269,7 +278,7 @@ const uiTexts = {
     topLabel: "Voltar ao topo",
   },
   en: {
-    title: "Thiago Fabri | Backend Java Developer",
+    title: "Thiago Fabri | Data & Automation",
     copied: "Email copied! ✔",
     langLabel: "Mudar para português",
     themeLabel: "Toggle light/dark theme",

@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thiago Fabri | Desenvolvedor Backend Java</title>
-  <meta name="description" content="Portfólio de Thiago Fabri, estudante de ADS e desenvolvedor backend Java/Spring Boot em Juiz de Fora-MG.">
+  <title>Thiago Fabri | Dados e Automação</title>
+  <meta name="description" content="Portfólio de Thiago Fabri, estudante de ADS e estagiário de TI com foco em dados, dashboards e automações, em Juiz de Fora-MG.">
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <meta name="theme-color" content="#0d1117">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tfabri.vercel.app/">
-  <meta property="og:title" content="Thiago Fabri | Desenvolvedor Backend Java">
-  <meta property="og:description" content="Estudante de ADS e desenvolvedor backend Java/Spring Boot em Juiz de Fora-MG. Buscando estágio em backend.">
+  <meta property="og:title" content="Thiago Fabri | Dados e Automação">
+  <meta property="og:description" content="Estudante de ADS e estagiário de TI em consultoria de negócios: dados, dashboards e automações com Python, SQL e APIs.">
   <meta property="og:image" content="https://tfabri.vercel.app/img/apple-touch-icon.png">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary">
@@ -59,38 +59,35 @@
           <span class="mono typed" id="typed"></span><span class="cursor">|</span>
         </h2>
         <p class="hero__desc" data-i18n="hero.desc">
-          Estudante de Análise e Desenvolvimento de Sistemas com foco em <strong>backend com Java e Spring Boot</strong>.
-          Construo APIs REST com banco relacional e gosto de transformar dados em soluções úteis.
+          Estudante de Análise e Desenvolvimento de Sistemas e estagiário de TI com foco em <strong>dados, dashboards e automações</strong>.
+          Transformo dados brutos em informação útil para decisão, usando Python, SQL e APIs.
         </p>
         <div class="hero__buttons">
           <a href="#projetos" class="btn btn--primary" data-i18n="hero.btnProjects">Ver projetos</a>
           <a href="#contato" class="btn btn--outline" data-i18n="hero.btnContact">Fale comigo</a>
           <a href="Curriculo_ThiagoFabri.pdf" download class="btn btn--outline" data-i18n="hero.btnCv">📄 Baixar currículo</a>
         </div>
-        <p class="hero__location" data-i18n="hero.location">📍 Juiz de Fora, MG · disponível para estágio presencial ou remoto</p>
+        <p class="hero__location" data-i18n="hero.location">📍 Juiz de Fora, MG · estagiário de TI em home office</p>
       </div>
 
       <div class="hero__code" aria-hidden="true">
         <div class="code-window">
           <div class="code-window__bar">
             <span></span><span></span><span></span>
-            <p class="mono">Desenvolvedor.java</p>
+            <p class="mono">thiago.py</p>
           </div>
-<pre class="mono"><code><span class="k">@RestController</span>
-<span class="k">public class</span> <span class="t">Desenvolvedor</span> {
+<pre class="mono"><code><span class="k">class</span> <span class="t">Thiago</span>:
+    nome = <span class="s">"Thiago Fabri"</span>
+    foco = <span class="s">"Dados e Automação"</span>
+    stack = [
+        <span class="s">"Python"</span>, <span class="s">"SQL"</span>,
+        <span class="s">"PostgreSQL"</span>, <span class="s">"APIs"</span>,
+        <span class="s">"Webhooks"</span>, <span class="s">"Excel"</span>,
+    ]
 
-  <span class="k">private</span> <span class="t">String</span> nome = <span class="s">"Thiago Fabri"</span>;
-  <span class="k">private</span> <span class="t">String</span> foco = <span class="s">"Backend Java"</span>;
-  <span class="k">private</span> <span class="t">List</span>&lt;<span class="t">String</span>&gt; stack = <span class="t">List</span>.of(
-    <span class="s">"Spring Boot"</span>, <span class="s">"JPA"</span>,
-    <span class="s">"PostgreSQL"</span>, <span class="s">"Git"</span>
-  );
-
-  <span class="k">@GetMapping</span>(<span class="s">"/objetivo"</span>)
-  <span class="k">public</span> <span class="t">String</span> objetivo() {
-    <span class="k">return</span> <span class="s">"Estágio backend 🚀"</span>;
-  }
-}</code></pre>
+    <span class="k">def</span> <span class="t">rotina</span>(self, dados):
+        limpos = tratar(dados)
+        <span class="k">return</span> dashboard(limpos)  <span class="c"># 📊</span></code></pre>
         </div>
       </div>
     </section>
@@ -102,24 +99,24 @@
         <div class="about reveal">
           <div class="about__text">
             <p data-i18n="about.p1">
-              Sou estudante do <strong>4º semestre de ADS na Universidade Estácio de Sá</strong> e venho me
-              especializando em desenvolvimento backend. Hoje desenvolvo APIs REST organizadas em camadas,
-              com persistência em banco relacional, e construí um sistema de análise de risco de crédito a partir
-              de dados públicos da Receita Federal.
+              Sou estudante do <strong>4º semestre de ADS na Universidade Estácio de Sá</strong> e
+              <strong>estagiário de TI em uma consultoria de negócios</strong>, onde trabalho com organização e
+              tratamento de dados, relatórios, dashboards e automações de processos.
             </p>
             <p data-i18n="about.p2">
-              Trabalho atualmente no setor de crédito, o que me deu uma boa noção de como o negócio funciona
-              e de como a comunicação clara faz diferença na resolução de problemas.
+              Minha base é o back-end: APIs, bancos de dados e Python. Foi com ela que construí um sistema de
+              análise de risco de crédito a partir dos dados públicos da Receita Federal, do tratamento dos
+              dados até a consulta numa interface web.
             </p>
             <p data-i18n="about.p3">
-              Estou em busca de um <strong>estágio em backend</strong>, presencial em Juiz de Fora ou remoto,
-              para continuar aprendendo e contribuir com um time de verdade.
+              Também trabalhei no setor de crédito, o que me deu noção de negócio e mostrou como dados bem
+              organizados e uma comunicação clara ajudam a tomar decisões melhores.
             </p>
           </div>
           <ul class="about__stats">
             <li><strong>4º</strong><span data-i18n="about.stat1">semestre de ADS</span></li>
             <li><strong>4+</strong><span data-i18n="about.stat2">projetos publicados</span></li>
-            <li><strong>5</strong><span data-i18n="about.stat3">linguagens estudadas</span></li>
+            <li><strong>10</strong><span data-i18n="about.stat3">cursos concluídos</span></li>
             <li><strong>2027</strong><span data-i18n="about.stat4">conclusão prevista</span></li>
           </ul>
         </div>
@@ -133,18 +130,19 @@
 
         <div class="filters reveal">
           <button class="filter active" data-filter="todos" data-i18n="projects.all">Todos</button>
+          <button class="filter" data-filter="dados" data-i18n="projects.data">Dados</button>
           <button class="filter" data-filter="backend">Backend</button>
           <button class="filter" data-filter="frontend">Frontend</button>
         </div>
 
         <div class="projects">
-          <article class="card reveal" data-category="backend">
+          <article class="card reveal" data-category="dados">
             <div class="card__head">
               <span class="card__icon">📊</span>
               <a href="https://github.com/TllFabri/Projeto-Receita-Federal" target="_blank" rel="noopener" class="card__link">GitHub ↗</a>
             </div>
             <h3 data-i18n="p1.title">Análise de Risco de Crédito</h3>
-            <p class="card__sub" data-i18n="p1.sub">Consulta CNPJ</p>
+            <p class="card__sub" data-i18n="p1.sub">Consulta CNPJ · tratamento de dados públicos</p>
             <ul class="card__list">
               <li data-i18n="p1.li1">Consulta de empresas por CNPJ, visualização do Quadro de Sócios e Administradores (QSA) e identificação de vínculos societários.</li>
               <li data-i18n="p1.li2">Processamento dos dados públicos da Receita Federal com Python e persistência em PostgreSQL, consumidos por uma interface web.</li>
@@ -221,13 +219,20 @@
         <h2 class="section__title reveal"><span class="mono">03.</span> <b data-i18n="exp.title">Experiência</b></h2>
         <ol class="timeline">
           <li class="timeline__item reveal">
+            <span class="timeline__date mono" data-i18n="expI.date">dez/2026 – atual</span>
+            <h3><b data-i18n="expI.role">Estagiário de TI</b> · <span data-i18n="expI.org">Consultoria de negócios (home office)</span></h3>
+            <p data-i18n="expI.desc">Apoio na organização e tratamento de dados, elaboração de relatórios, criação de dashboards e
+              desenvolvimento de automações com APIs e webhooks. Gestão de tarefas e projetos no Trello e reuniões diárias
+              de alinhamento e acompanhamento de entregas.</p>
+          </li>
+          <li class="timeline__item reveal">
             <span class="timeline__date mono" data-i18n="exp0.date">projetos pontuais</span>
             <h3><b data-i18n="exp0.role">Desenvolvedor Web Freelancer</b> · <span data-i18n="exp0.org">Empresas locais</span></h3>
             <p data-i18n="exp0.desc">Projetos freelancer para empresas locais: desenvolvimento de sites responsivos, entendendo a necessidade
               de cada cliente e entregando a solução publicada e pronta para uso.</p>
           </li>
           <li class="timeline__item reveal">
-            <span class="timeline__date mono" data-i18n="exp1.date">jun/2026 – atual</span>
+            <span class="timeline__date mono" data-i18n="exp1.date">jun/2026 – nov/2026</span>
             <h3><b data-i18n="exp1.role">Atendente de Telemarketing</b> · <span>Cercred</span></h3>
             <p data-i18n="exp1.desc">Atendimento a clientes em empresa do setor de crédito, esclarecimento de dúvidas e registro estruturado
               de solicitações em sistema, com foco em comunicação clara e resolução de problemas.</p>
@@ -247,6 +252,14 @@
       <div class="container">
         <h2 class="section__title reveal"><span class="mono">04.</span> <b data-i18n="skills.title">Competências</b></h2>
         <div class="skills">
+          <div class="skill-group reveal">
+            <h3 data-i18n="skills.data">Dados e automação</h3>
+            <ul class="tags"><li>Python</li><li>SQL</li><li>PostgreSQL</li><li>Excel</li><li>Google Sheets</li><li>APIs REST</li><li>Webhooks</li><li>Trello</li></ul>
+          </div>
+          <div class="skill-group reveal">
+            <h3 data-i18n="skills.learning">Aprendendo agora 🌱</h3>
+            <ul class="tags"><li>n8n</li><li>Looker Studio</li><li>Power BI</li><li>Google Apps Script</li><li>pandas</li></ul>
+          </div>
           <div class="skill-group reveal">
             <h3 data-i18n="skills.lang">Linguagens</h3>
             <ul class="tags"><li>Java</li><li>Python</li><li>JavaScript</li><li>SQL</li><li>C</li></ul>
@@ -296,11 +309,15 @@
             </div>
           </div>
           <ul class="courses reveal">
+            <li><strong>Python: crie a sua primeira aplicação</strong><span>Alura · 8h</span></li>
+            <li><strong>Python: aplicando a Orientação a Objetos</strong><span>Alura · 6h</span></li>
+            <li><strong>Imersão Inteligência Artificial II: da engenharia de prompt ao uso de APIs</strong><span>Alura + Google · 6h</span></li>
+            <li><strong>Cyber Threat Management</strong><span>Cisco · 16h</span></li>
+            <li><strong>Lógica de programação: JavaScript, funções e listas</strong><span>Alura · 12h</span></li>
+            <li><strong>Java primeiros passos: Lógica de Programação e Algoritmos</strong><span>Udemy · 8h</span></li>
+            <li><strong>Git e GitHub: compartilhando e colaborando em projetos</strong><span>Alura · 8h</span></li>
             <li><strong>CS50: Introduction to Computer Science</strong><span>Harvard / edX</span></li>
-            <li><strong>Git e GitHub: Compartilhando e Colaborando em Projetos</strong><span>Alura · 8h</span></li>
-            <li><strong>Python: Crie seu Primeiro Aplicativo</strong><span>Alura · 8h</span></li>
-            <li><strong>Python: Aplicando Orientação a Objetos</strong><span>Alura · 6h</span></li>
-            <li><strong>Programação Lógica I e II com JavaScript</strong><span>Alura · 12h</span></li>
+            <li><a href="https://github.com/TllFabri/course-certificate" target="_blank" rel="noopener" data-i18n="edu.allCerts">Ver todos os certificados ↗</a></li>
           </ul>
         </div>
       </div>
@@ -311,7 +328,7 @@
       <div class="container">
         <h2 class="section__title reveal"><span class="mono">06.</span> <b data-i18n="contact.title">Contato</b></h2>
         <p class="contact__text reveal" data-i18n="contact.text">
-          Estou aberto a oportunidades de estágio em backend. Se quiser conversar, é só mandar uma mensagem!
+          Quer conversar sobre dados, dashboards ou automação? É só mandar uma mensagem!
         </p>
         <div class="contact__links reveal">
           <button class="btn btn--primary" id="copyEmail" data-email="thiagobarrosfabri07@gmail.com">
