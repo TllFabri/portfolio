@@ -27,7 +27,7 @@ themeToggle.addEventListener("click", () => {
   saveTheme(next);
 });
 
-// ===== Abertura: céu roxo com estrelas e o logo acendendo como letreiro neon =====
+// ===== Abertura: céu estrelado, planetas e cidade neon, com o logo acendendo como letreiro =====
 function playIntro() {
   // quem prefere menos animação vê a página direto
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -37,18 +37,25 @@ function playIntro() {
 
   const width = window.innerWidth;
   const height = window.innerHeight;
+  const unit = Math.min(width, height);
 
   const intro = document.createElement("div");
   intro.className = "intro";
   intro.setAttribute("aria-hidden", "true");
 
   // canvas na resolução real da tela (fica nítido em celular e em zoom de 125%/150%)
-  const canvas = document.createElement("canvas");
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.ceil(width * dpr);
-  canvas.height = Math.ceil(height * dpr);
-  const ctx = canvas.getContext("2d");
-  ctx.scale(dpr, dpr);
+  const makeCanvas = () => {
+    const c = document.createElement("canvas");
+    c.width = Math.ceil(width * dpr);
+    c.height = Math.ceil(height * dpr);
+    c.style.width = `${width}px`; // tamanho fixo: os planetas nunca ficam ovais
+    c.style.height = `${height}px`;
+    const context = c.getContext("2d");
+    context.scale(dpr, dpr);
+    return [c, context];
+  };
+  const [canvas, ctx] = makeCanvas();
   intro.appendChild(canvas);
 
   const logo = document.createElement("div");
@@ -56,34 +63,107 @@ function playIntro() {
   logo.innerHTML = "&lt;tfabri<span>.dev</span>/&gt;";
   intro.appendChild(logo);
 
-  const stars = Array.from({ length: Math.round((width * height) / 6000) }, () => ({
-    x: Math.random() * width,
-    y: Math.random() * height,
-    r: 0.4 + Math.random() * 1.2,
-    phase: Math.random() * Math.PI * 2,
+  // números "aleatórios" fixos: a cidade sai sempre igual
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+  // ---- céu com estrelas e planetas (desenhado uma vez só) ----
+  const [skyLayer, sky] = makeCanvas();
+  const skyGrad = sky.createLinearGradient(0, 0, 0, height);
+  skyGrad.addColorStop(0, "#07021a");
+  skyGrad.addColorStop(0.5, "#1e0840");
+  skyGrad.addColorStop(0.85, "#4a1060");
+  skyGrad.addColorStop(1, "#8a2470");
+  sky.fillStyle = skyGrad;
+  sky.fillRect(0, 0, width, height);
+
+  sky.fillStyle = "#ffffff";
+  for (let i = 0; i < Math.round((width * height) / 5000); i++) {
+    sky.globalAlpha = 0.25 + rand() * 0.6;
+    sky.beginPath();
+    sky.arc(rand() * width, rand() * height * 0.8, 0.4 + rand() * 1.1, 0, Math.PI * 2);
+    sky.fill();
+  }
+  sky.globalAlpha = 1;
+
+  function drawPlanet(x, y, r, from, to, glow) {
+    sky.save();
+    sky.shadowColor = glow;
+    sky.shadowBlur = r * 0.6;
+    const g = sky.createLinearGradient(x - r, y + r, x + r, y - r);
+    g.addColorStop(0, from);
+    g.addColorStop(1, to);
+    sky.fillStyle = g;
+    sky.beginPath();
+    sky.arc(x, y, r, 0, Math.PI * 2);
+    sky.fill();
+    sky.restore();
+  }
+  drawPlanet(width * 0.22, height * 0.3, unit * 0.2, "#ff4fa3", "#3a1b8f", "rgba(255, 79, 163, 0.5)");
+  drawPlanet(width * 0.82, height * 0.55, unit * 0.07, "#ff7ac8", "#8a2a9a", "rgba(255, 122, 200, 0.6)");
+
+  // ---- cidade (desenhada uma vez só; na animação ela sobe da borda de baixo) ----
+  const [cityLayer, city] = makeCanvas();
+  let x = -10;
+  while (x < width + 10) {
+    const w = unit * (0.035 + rand() * 0.05);
+    const edge = Math.abs(x + w / 2 - width / 2) / (width / 2); // 0 no centro, 1 nas bordas
+    const h = height * (0.08 + rand() * 0.1 + edge * edge * 0.25);
+    const top = height - h;
+
+    city.fillStyle = "#12062a";
+    city.fillRect(x, top, w, h);
+    city.fillStyle = "rgba(177, 140, 255, 0.4)";
+    city.fillRect(x, top, w, 1);
+
+    for (let wy = top + 5; wy < height - 4; wy += 6) {
+      for (let wx = x + 3; wx < x + w - 3; wx += 5) {
+        if (rand() < 0.22) {
+          city.fillStyle = rand() < 0.6 ? "rgba(94, 224, 255, 0.75)" : "rgba(255, 79, 163, 0.75)";
+          city.fillRect(wx, wy, 2, 2);
+        }
+      }
+    }
+    x += w + (rand() < 0.3 ? unit * 0.01 : 0);
+  }
+
+  // estrelas grandes que piscam
+  const sparkles = Array.from({ length: 8 }, () => ({
+    x: rand() * width,
+    y: rand() * height * 0.45,
+    size: 3 + rand() * 4,
+    phase: rand() * 6,
   }));
 
-  const sky = ctx.createRadialGradient(width / 2, height * 0.55, 0, width / 2, height * 0.55, Math.hypot(width, height) * 0.6);
-  sky.addColorStop(0, "#2a0b4d");
-  sky.addColorStop(0.5, "#14062a");
-  sky.addColorStop(1, "#07020f");
+  const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+  const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
 
-  const END = 1.2; // duração total (s)
-  const FADE = 0.35; // últimos segundos: tudo some e revela o site
+  const END = 1.5; // duração total (s)
+  const FADE = 0.4; // últimos segundos: tudo some e revela o site
 
   function draw(t) {
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(skyLayer, 0, 0, width, height);
+
     ctx.fillStyle = "#ffffff";
-    for (const s of stars) {
-      ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * 4 + s.phase));
+    for (const s of sparkles) {
+      const a = 0.35 + 0.65 * Math.abs(Math.sin(t * 4 + s.phase));
+      const r = s.size * a;
+      ctx.globalAlpha = a;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.moveTo(s.x, s.y - r);
+      ctx.quadraticCurveTo(s.x, s.y, s.x + r, s.y);
+      ctx.quadraticCurveTo(s.x, s.y, s.x, s.y + r);
+      ctx.quadraticCurveTo(s.x, s.y, s.x - r, s.y);
+      ctx.quadraticCurveTo(s.x, s.y, s.x, s.y - r);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    const p = Math.min(Math.max((t - (END - FADE)) / FADE, 0), 1);
+    // cidade sobe nos primeiros 0,6s
+    const rise = (1 - easeOut(clamp01(t / 0.6))) * height * 0.35;
+    ctx.drawImage(cityLayer, 0, rise, width, height);
+
+    const p = clamp01((t - (END - FADE)) / FADE);
     intro.style.opacity = String(1 - p * p);
     return t < END;
   }
@@ -409,3 +489,45 @@ copyBtn.addEventListener("click", async () => {
 
 // ===== Ano no rodapé =====
 document.getElementById("year").textContent = new Date().getFullYear();
+
+// ===== Efeitos 3D =====
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+if (!reduceMotion && finePointer) {
+  // cards inclinam seguindo o mouse, com um reflexo de luz
+  document.querySelectorAll(".card, .skill-group, .edu-card, .about__stats li").forEach((el) => {
+    el.classList.add("tilt");
+    const max = el.matches(".about__stats li") ? 14 : 9;
+
+    el.addEventListener("pointermove", (e) => {
+      if (el.classList.contains("reveal") && !el.classList.contains("visible")) return;
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      el.style.transition = "transform 0.12s ease-out, border-color 0.25s, box-shadow 0.25s";
+      el.style.transform = `perspective(900px) rotateX(${(0.5 - py) * max}deg) rotateY(${(px - 0.5) * max}deg) translateY(-6px)`;
+      el.style.setProperty("--mx", `${px * 100}%`);
+      el.style.setProperty("--my", `${py * 100}%`);
+    });
+
+    el.addEventListener("pointerleave", () => {
+      el.style.transition = "transform 0.5s ease, border-color 0.25s, box-shadow 0.25s";
+      el.style.transform = "";
+    });
+  });
+
+  // janela de código gira seguindo o mouse no topo da página
+  const hero = document.querySelector(".hero");
+  const heroCode = document.querySelector(".hero__code");
+  if (hero && heroCode) {
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      heroCode.style.transform = `perspective(1000px) rotateY(${-14 + px * 18}deg) rotateX(${6 - py * 12}deg)`;
+    });
+    hero.addEventListener("pointerleave", () => {
+      heroCode.style.transform = "";
+    });
+  }
+}
