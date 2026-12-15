@@ -1,36 +1,37 @@
 // ===== Tema claro/escuro (lembra a escolha do visitante) =====
 const root = document.documentElement;
 const themeToggle = document.getElementById("themeToggle");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function getSavedTheme() {
+function getSaved(key) {
   try {
-    return localStorage.getItem("theme");
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-function saveTheme(theme) {
+function save(key, value) {
   try {
-    localStorage.setItem("theme", theme);
+    localStorage.setItem(key, value);
   } catch {
     // sem armazenamento disponível: só não lembra a escolha
   }
 }
 
 const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-root.dataset.theme = getSavedTheme() || (prefersLight ? "light" : "dark");
+root.dataset.theme = getSaved("theme") || (prefersLight ? "light" : "dark");
 
 themeToggle.addEventListener("click", () => {
   const next = root.dataset.theme === "dark" ? "light" : "dark";
   root.dataset.theme = next;
-  saveTheme(next);
+  save("theme", next);
 });
 
-// ===== Abertura: céu estrelado, planetas e cidade neon, com o logo acendendo como letreiro =====
+// ===== Abertura: céu estrelado e cidade em preto e branco, com o logo aparecendo =====
 function playIntro() {
   // quem prefere menos animação vê a página direto
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (reduceMotion) {
     root.classList.remove("intro-loading");
     return;
   }
@@ -49,7 +50,7 @@ function playIntro() {
     const c = document.createElement("canvas");
     c.width = Math.ceil(width * dpr);
     c.height = Math.ceil(height * dpr);
-    c.style.width = `${width}px`; // tamanho fixo: os planetas nunca ficam ovais
+    c.style.width = `${width}px`;
     c.style.height = `${height}px`;
     const context = c.getContext("2d");
     context.scale(dpr, dpr);
@@ -60,49 +61,27 @@ function playIntro() {
 
   const logo = document.createElement("div");
   logo.className = "intro__logo";
-  logo.innerHTML = "&lt;tfabri<span>.dev</span>/&gt;";
+  logo.innerHTML = "tfabri<span>*</span>";
   intro.appendChild(logo);
 
   // números "aleatórios" fixos: a cidade sai sempre igual
   let seed = 7;
   const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 
-  // ---- céu com estrelas e planetas (desenhado uma vez só) ----
+  // céu com estrelas (desenhado uma vez só)
   const [skyLayer, sky] = makeCanvas();
-  const skyGrad = sky.createLinearGradient(0, 0, 0, height);
-  skyGrad.addColorStop(0, "#07021a");
-  skyGrad.addColorStop(0.5, "#1e0840");
-  skyGrad.addColorStop(0.85, "#4a1060");
-  skyGrad.addColorStop(1, "#8a2470");
-  sky.fillStyle = skyGrad;
+  sky.fillStyle = "#050505";
   sky.fillRect(0, 0, width, height);
-
   sky.fillStyle = "#ffffff";
   for (let i = 0; i < Math.round((width * height) / 5000); i++) {
-    sky.globalAlpha = 0.25 + rand() * 0.6;
+    sky.globalAlpha = 0.15 + rand() * 0.6;
     sky.beginPath();
-    sky.arc(rand() * width, rand() * height * 0.8, 0.4 + rand() * 1.1, 0, Math.PI * 2);
+    sky.arc(rand() * width, rand() * height * 0.8, 0.4 + rand() * 1, 0, Math.PI * 2);
     sky.fill();
   }
   sky.globalAlpha = 1;
 
-  function drawPlanet(x, y, r, from, to, glow) {
-    sky.save();
-    sky.shadowColor = glow;
-    sky.shadowBlur = r * 0.6;
-    const g = sky.createLinearGradient(x - r, y + r, x + r, y - r);
-    g.addColorStop(0, from);
-    g.addColorStop(1, to);
-    sky.fillStyle = g;
-    sky.beginPath();
-    sky.arc(x, y, r, 0, Math.PI * 2);
-    sky.fill();
-    sky.restore();
-  }
-  drawPlanet(width * 0.22, height * 0.3, unit * 0.2, "#ff4fa3", "#3a1b8f", "rgba(255, 79, 163, 0.5)");
-  drawPlanet(width * 0.82, height * 0.55, unit * 0.07, "#ff7ac8", "#8a2a9a", "rgba(255, 122, 200, 0.6)");
-
-  // ---- cidade (desenhada uma vez só; na animação ela sobe da borda de baixo) ----
+  // cidade (desenhada uma vez só; na animação ela sobe da borda de baixo)
   const [cityLayer, city] = makeCanvas();
   let x = -10;
   while (x < width + 10) {
@@ -111,29 +90,22 @@ function playIntro() {
     const h = height * (0.08 + rand() * 0.1 + edge * edge * 0.25);
     const top = height - h;
 
-    city.fillStyle = "#12062a";
+    city.fillStyle = "#0d0d0d";
     city.fillRect(x, top, w, h);
-    city.fillStyle = "rgba(177, 140, 255, 0.4)";
+    city.fillStyle = "rgba(255, 255, 255, 0.35)";
     city.fillRect(x, top, w, 1);
+    city.fillRect(x, top, 1, h);
 
-    for (let wy = top + 5; wy < height - 4; wy += 6) {
-      for (let wx = x + 3; wx < x + w - 3; wx += 5) {
-        if (rand() < 0.22) {
-          city.fillStyle = rand() < 0.6 ? "rgba(94, 224, 255, 0.75)" : "rgba(255, 79, 163, 0.75)";
+    for (let wy = top + 6; wy < height - 4; wy += 7) {
+      for (let wx = x + 4; wx < x + w - 3; wx += 6) {
+        if (rand() < 0.18) {
+          city.fillStyle = rand() < 0.8 ? "rgba(255, 255, 255, 0.55)" : "rgba(255, 106, 43, 0.85)";
           city.fillRect(wx, wy, 2, 2);
         }
       }
     }
-    x += w + (rand() < 0.3 ? unit * 0.01 : 0);
+    x += w + (rand() < 0.3 ? unit * 0.012 : 0);
   }
-
-  // estrelas grandes que piscam
-  const sparkles = Array.from({ length: 8 }, () => ({
-    x: rand() * width,
-    y: rand() * height * 0.45,
-    size: 3 + rand() * 4,
-    phase: rand() * 6,
-  }));
 
   const easeOut = (p) => 1 - Math.pow(1 - p, 3);
   const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
@@ -143,23 +115,6 @@ function playIntro() {
 
   function draw(t) {
     ctx.drawImage(skyLayer, 0, 0, width, height);
-
-    ctx.fillStyle = "#ffffff";
-    for (const s of sparkles) {
-      const a = 0.35 + 0.65 * Math.abs(Math.sin(t * 4 + s.phase));
-      const r = s.size * a;
-      ctx.globalAlpha = a;
-      ctx.beginPath();
-      ctx.moveTo(s.x, s.y - r);
-      ctx.quadraticCurveTo(s.x, s.y, s.x + r, s.y);
-      ctx.quadraticCurveTo(s.x, s.y, s.x, s.y + r);
-      ctx.quadraticCurveTo(s.x, s.y, s.x - r, s.y);
-      ctx.quadraticCurveTo(s.x, s.y, s.x, s.y - r);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // cidade sobe nos primeiros 0,6s
     const rise = (1 - easeOut(clamp01(t / 0.6))) * height * 0.35;
     ctx.drawImage(cityLayer, 0, rise, width, height);
 
@@ -185,13 +140,184 @@ function playIntro() {
         requestAnimationFrame(frame);
       } else {
         intro.remove();
+        goToHash();
       }
     }
     requestAnimationFrame(frame);
   });
 }
 
+// link com #seção: garante que a página abre na seção certa depois da abertura
+function goToHash() {
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView({ behavior: "instant" });
+}
+
 playIntro();
+if (reduceMotion) goToHash();
+
+// ===== Figuras 3D em arame (desenhadas em canvas) =====
+const TAU = Math.PI * 2;
+
+// círculo como lista de pontos 3D; fn recebe o ângulo e devolve [x, y, z]
+function ring(fn, steps = 72) {
+  const pts = [];
+  for (let i = 0; i <= steps; i++) pts.push(fn((i / steps) * TAU));
+  return pts;
+}
+
+const rotX = ([x, y, z], a) => [x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
+
+function edges(verts, pairs) {
+  return pairs.map(([a, b]) => [verts[a], verts[b]]);
+}
+
+// cada figura é uma lista de linhas (cada linha é uma lista de pontos), dentro de uma esfera de raio 1
+const SHAPES = {
+  globe() {
+    const lines = [];
+    for (const lat of [-60, -30, 0, 30, 60]) {
+      const r = Math.cos((lat * Math.PI) / 180);
+      const y = Math.sin((lat * Math.PI) / 180);
+      lines.push(ring((a) => [r * Math.cos(a), y, r * Math.sin(a)]));
+    }
+    for (let k = 0; k < 6; k++) {
+      const p = (k * Math.PI) / 6;
+      lines.push(ring((a) => [Math.cos(a) * Math.cos(p), Math.sin(a), Math.cos(a) * Math.sin(p)]));
+    }
+    return lines;
+  },
+  rings() {
+    return [0.9, -0.9].map((tilt) => ring((a) => rotX([Math.cos(a), 0, Math.sin(a)], tilt)));
+  },
+  cube() {
+    const s = 0.6;
+    const v = [];
+    for (const x of [-s, s]) for (const y of [-s, s]) for (const z of [-s, s]) v.push([x, y, z]);
+    return edges(v, [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]);
+  },
+  target() {
+    return [1, 0.8, 0.6, 0.4, 0.2].map((r) => ring((a) => [r * Math.cos(a), r * Math.sin(a), 0]));
+  },
+  octa() {
+    const v = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+    const pairs = [];
+    for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) if (Math.floor(i / 2) !== Math.floor(j / 2)) pairs.push([i, j]);
+    return edges(v, pairs);
+  },
+  torus() {
+    const R = 0.68;
+    const r = 0.3;
+    const lines = [];
+    for (let k = 0; k < 14; k++) {
+      const u = (k / 14) * TAU;
+      lines.push(ring((v) => [(R + r * Math.cos(v)) * Math.cos(u), r * Math.sin(v), (R + r * Math.cos(v)) * Math.sin(u)], 36));
+    }
+    for (const v of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      lines.push(ring((u) => [(R + r * Math.cos(v)) * Math.cos(u), r * Math.sin(v), (R + r * Math.cos(v)) * Math.sin(u)]));
+    }
+    return lines;
+  },
+  pyramid() {
+    const v = [[-0.75, -0.55, -0.75], [0.75, -0.55, -0.75], [0.75, -0.55, 0.75], [-0.75, -0.55, 0.75], [0, 0.95, 0]];
+    return edges(v, [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [1, 4], [2, 4], [3, 4]]);
+  },
+};
+
+const wires = [...document.querySelectorAll("canvas.wire")].map((canvas) => ({
+  canvas,
+  ctx: canvas.getContext("2d"),
+  lines: (SHAPES[canvas.dataset.shape] || SHAPES.globe)(),
+  speed: parseFloat(canvas.dataset.speed || "0.6"),
+  offset: Math.random() * TAU,
+  visible: false,
+  w: 0,
+  h: 0,
+}));
+
+function sizeWire(wire) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = wire.canvas.getBoundingClientRect();
+  wire.w = rect.width;
+  wire.h = rect.height;
+  wire.canvas.width = Math.max(1, Math.round(rect.width * dpr));
+  wire.canvas.height = Math.max(1, Math.round(rect.height * dpr));
+  wire.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function drawWire(wire, t, color) {
+  const { ctx, w, h } = wire;
+  if (!w || !h) return;
+  ctx.clearRect(0, 0, w, h);
+
+  const ay = wire.offset + t * wire.speed;
+  const ax = 0.45 + Math.sin(t * 0.4 + wire.offset) * 0.15;
+  const cy = Math.cos(ay), sy = Math.sin(ay);
+  const cx = Math.cos(ax), sx = Math.sin(ax);
+  const radius = Math.min(w, h) * 0.4;
+  const cam = 3.2;
+
+  // linhas da frente mais fortes, as de trás mais fracas (4 níveis de opacidade)
+  const buckets = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+
+  for (const line of wire.lines) {
+    let prev = null;
+    for (const [x0, y0, z0] of line) {
+      const x1 = x0 * cy + z0 * sy;
+      const z1 = -x0 * sy + z0 * cy;
+      const y2 = y0 * cx - z1 * sx;
+      const z2 = y0 * sx + z1 * cx;
+      const k = cam / (cam - z2);
+      const point = [w / 2 + x1 * k * radius, h / 2 - y2 * k * radius, z2];
+      if (prev) {
+        const depth = (prev[2] + point[2]) / 2; // -1 (fundo) a 1 (frente)
+        const b = Math.min(3, Math.max(0, Math.floor((depth + 1) * 2)));
+        buckets[b].moveTo(prev[0], prev[1]);
+        buckets[b].lineTo(point[0], point[1]);
+      }
+      prev = point;
+    }
+  }
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(1.2, Math.min(w, h) / 110);
+  ctx.lineCap = "round";
+  [0.18, 0.4, 0.7, 1].forEach((alpha, i) => {
+    ctx.globalAlpha = alpha;
+    ctx.stroke(buckets[i]);
+  });
+  ctx.globalAlpha = 1;
+}
+
+function wireColor() {
+  return getComputedStyle(root).getPropertyValue("--text").trim() || "#fff";
+}
+
+wires.forEach(sizeWire);
+window.addEventListener("resize", () => wires.forEach(sizeWire));
+
+if (reduceMotion) {
+  // figuras paradas
+  const color = wireColor();
+  wires.forEach((wire) => drawWire(wire, 0, color));
+  themeToggle.addEventListener("click", () => wires.forEach((wire) => drawWire(wire, 0, wireColor())));
+} else {
+  const wireObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const wire = wires.find((wi) => wi.canvas === entry.target);
+      if (wire) wire.visible = entry.isIntersecting;
+    });
+  });
+  wires.forEach((wire) => wireObserver.observe(wire.canvas));
+
+  const start = performance.now();
+  (function loop(now) {
+    const t = (now - start) / 1000;
+    const color = wireColor();
+    for (const wire of wires) if (wire.visible) drawWire(wire, t, color);
+    requestAnimationFrame(loop);
+  })(start);
+}
 
 // ===== Menu mobile =====
 const navToggle = document.getElementById("navToggle");
@@ -210,107 +336,105 @@ navMenu.querySelectorAll("a").forEach((link) => link.addEventListener("click", (
 // O texto em português fica no próprio HTML; aqui só ficam as traduções para inglês.
 const translations = {
   en: {
+    topbar: "Open to internship opportunities · data, automation and back-end",
     "nav.about": "About",
-    "nav.projects": "Projects",
     "nav.experience": "Experience",
+    "nav.projects": "Projects",
     "nav.skills": "Skills",
     "nav.education": "Education",
-    "nav.contact": "Contact",
+    "nav.cta": "Get in touch",
 
-    "hero.tag": "Hello, world! I'm",
-    "hero.desc":
-      "Systems Analysis and Development student focused on <strong>data, dashboards and automation</strong>. I turn raw data into useful information for decision-making, using Python, SQL and APIs.",
+    "hero.l1": "From raw data",
+    "hero.note": "(yes, it spins)",
+    "hero.l2a": "to",
+    "hero.l2b": "decisions",
     "hero.btnProjects": "See projects",
-    "hero.btnContact": "Get in touch",
-    "hero.btnCv": "📄 Download résumé",
-    "hero.location": "📍 Juiz de Fora, Brazil",
+    "hero.btnCv": "Download résumé",
+    "hero.side":
+      "I'm <strong>Thiago Fabri</strong>, a Systems Development student in Juiz de Fora, Brazil. I organize, clean and automate data with Python, SQL and APIs to turn it into reports, dashboards and decisions.",
+    "hero.know": "See my work",
+    "hero.scroll": "Scroll down ↓",
 
     "about.title": "About me",
-    "about.p1":
-      "I'm a <strong>4th-semester Systems Analysis and Development student at Universidade Estácio de Sá</strong>, focusing my studies and projects on data organization and cleaning, reports, dashboards and process automation.",
-    "about.p2":
-      "My foundation is backend: APIs, databases and Python. That's what I used to build a credit risk analysis system from Brazil's Federal Revenue public data, from data processing all the way to lookups in a web interface.",
-    "about.p3":
-      "I've also worked in the credit industry, which gave me business sense and showed me how well-organized data and clear communication lead to better decisions.",
-    "about.stat1": "semester of college",
-    "about.stat2": "published projects",
-    "about.stat3": "courses completed",
-    "about.stat4": "expected graduation",
+    "about.c1.title": "Systems Development student",
+    "about.c1.text":
+      "4th semester of Systems Analysis and Development at Universidade Estácio de Sá, evening classes. <span>(expected graduation: December 2027.)</span>",
+    "about.c1.tag": "Estácio · 4th semester · 2027",
+    "about.c2.title": "Data that becomes decisions",
+    "about.c2.text":
+      "I organize and clean data, build reports and dashboards and automate processes with Python, SQL, APIs and webhooks. <span>(a messy spreadsheet is just the starting point.)</span>",
+    "about.c2.tag": "Python, SQL, dashboards, automation",
+    "about.c3.title": "Back-end foundation",
+    "about.c3.text":
+      "REST APIs, databases and Java with Spring Boot. That's what I used to build a credit risk analysis system from Brazil's Federal Revenue public data. <span>(from data processing all the way to the web interface.)</span>",
+    "about.c3.tag": "Java, Spring Boot, PostgreSQL",
+    "about.c4.title": "Business sense",
+    "about.c4.text":
+      "I worked in the credit industry and saw first-hand how well-organized data and clear communication lead to better decisions. <span>(and how the lack of them gets in the way.)</span>",
+    "about.c4.tag": "Credit, customer service, communication",
+
+    "exp.title": "Experience",
+    "exp.c1.title": "Freelance web developer",
+    "exp.c1.text":
+      "Responsive websites for local businesses: I understand each client's needs and deliver a published, ready-to-use solution. <span>(from briefing to deploy.)</span>",
+    "exp.c1.tag": "Local businesses · project-based",
+    "exp.c2.title": "Telemarketing agent · Cercred",
+    "exp.c2.text":
+      "Customer service at a credit company, answering questions and logging requests in a structured way in the system, focusing on clear communication and problem solving.",
+    "exp.c2.tag": "Jun 2026 – Nov 2026",
+    "exp.c3.title": "Baker assistant · Padaria Santo Antônio",
+    "exp.c3.text":
+      "Supported production, kept the workspace organized and controlled ingredients. <span>(that's where discipline, punctuality and teamwork come from.)</span>",
+    "exp.c3.tag": "Oct 2025 – Jun 2026",
 
     "projects.title": "Projects",
     "projects.all": "All",
     "projects.data": "Data",
-    "projects.more": "See all my repositories at",
-    "p1.title": "Credit Risk Analysis",
-    "p1.sub": "CNPJ Lookup · public data processing",
-    "p1.li1":
-      "Company lookup by CNPJ (Brazilian company ID), view of the partners and managers board (QSA) and identification of corporate links.",
-    "p1.li2":
-      "Processing of Federal Revenue public data with Python and persistence in PostgreSQL, consumed by a web interface.",
-    "p1.li3": "Documented with scope, functional requirements and task tracking on Trello.",
-    "p2.sub": "Forum REST API · in progress",
-    "p2.li1": "API with users, posts and comments, organized in layers (controller, service, repository) and DTOs.",
-    "p2.li2": "User registration with Spring Security and persistence with Spring Data JPA.",
-    "p3.title": "Personal Portfolio",
-    "p3.sub": "Personal Website",
-    "p3.li1": "Responsive personal website with about, projects, experience and contact sections.",
-    "p3.li2": "Light/dark theme and PT/EN language that remember the visitor's choice, scroll animations and deployment on Vercel.",
-    "p4.sub": "Business Website",
-    "p4.li1": "Responsive website for an artisan coffee shop with brand presentation, full menu and location.",
-
-    "exp.title": "Experience",
-    "exp0.date": "project-based",
-    "exp0.role": "Freelance Web Developer",
-    "exp0.org": "Local businesses",
-    "exp0.desc":
-      "Freelance projects for local businesses: building responsive websites, understanding each client's needs and delivering a published, ready-to-use solution.",
-    "exp1.date": "Jun 2026 – Nov 2026",
-    "exp1.role": "Telemarketing Agent",
-    "exp1.desc":
-      "Customer service at a credit company, answering questions and logging requests in a structured way in the system, focusing on clear communication and problem solving.",
-    "exp2.date": "Oct 2025 – Jun 2026",
-    "exp2.role": "Baker Assistant",
-    "exp2.desc":
-      "Supported production, kept the workspace organized and controlled ingredients, developing discipline, punctuality and teamwork.",
+    "projects.github": "View on GitHub ↗",
+    "projects.more": "All repositories",
+    "status.done": "Published",
+    "status.wip": "In progress",
+    "status.live": "Live",
+    "p1.title": "Credit risk analysis",
+    "p1.text":
+      "Company lookup by CNPJ (Brazilian company ID), partners and managers board and corporate links, built from Federal Revenue public data processed with Python and stored in PostgreSQL.",
+    "p2.text":
+      "Forum REST API with users, posts and comments, organized in layers (controller, service, repository) and DTOs, with sign-up via Spring Security.",
+    "p3.title": "This portfolio",
+    "p3.text": "Responsive personal website with 3D shapes drawn on canvas, light/dark theme, PT/EN language and deployment on Vercel.",
+    "p4.text": "Responsive business website for an artisan coffee shop, with brand presentation, full menu and location.",
 
     "skills.title": "Skills",
     "skills.data": "Data & automation",
-    "skills.learning": "Learning now 🌱",
-    "skills.lang": "Languages",
-    "skills.frameworks": "Frameworks & libraries",
-    "skills.backend": "Backend & data",
-    "skills.fundamentals": "Fundamentals",
+    "skills.learning": "Learning now",
+    "skills.lang": "Languages & frameworks",
+    "skills.backend": "Back-end & data",
+    "skills.tools": "Tools & fundamentals",
     "skills.oop": "OOP",
-    "skills.ds": "Data Structures",
-    "skills.logic": "Programming Logic",
-    "skills.tools": "Tools",
+    "skills.ds": "Data structures",
     "skills.languages": "Spoken languages",
     "skills.pt": "Portuguese · native",
     "skills.en": "English · basic (technical documentation)",
 
-    "edu.title": "Education & courses",
+    "edu.title": "Education",
     "edu.course": "Systems Analysis and Development",
-    "edu.desc": "Undergraduate, in progress (4th semester) · Evening classes · Expected graduation: December 2027",
-    "edu.allCerts": "See all certificates ↗",
+    "edu.desc": "Estácio · 4th semester · graduating Dec 2027",
+    "edu.allCerts": "All certificates",
 
-    "contact.title": "Contact",
-    "contact.btnCv": "📄 Résumé (PDF)",
-    "contact.text": "Want to talk about data, dashboards or automation? Feel free to send me a message!",
-
-    "footer.rights": "All rights reserved.",
+    marquee: "Data ✦ Automation ✦ Back-end ✦&nbsp;",
+    "footer.quote": "Good data,<br>better decisions.",
+    "footer.quoteSub": "(and one less spreadsheet to check by hand.)",
+    "footer.contact": "Want to talk about data, dashboards or automation? Just send me a message.",
+    "footer.find": "Find me",
+    "footer.cta": "Download<br>résumé",
     "footer.top": "↑ top",
   },
-};
-
-const typedPhrases = {
-  pt: ["Dados & Automação", "Python · SQL · APIs", "Estudante de ADS 🚀"],
-  en: ["Data & Automation", "Python · SQL · APIs", "Systems Development Student 🚀"],
 };
 
 const uiTexts = {
   pt: {
     title: "Thiago Fabri | Dados e Automação",
-    copied: "E-mail copiado! ✔",
+    copied: "E-mail copiado ✔",
     langLabel: "Switch to English",
     themeLabel: "Alternar tema claro/escuro",
     menuLabel: "Abrir menu",
@@ -318,7 +442,7 @@ const uiTexts = {
   },
   en: {
     title: "Thiago Fabri | Data & Automation",
-    copied: "Email copied! ✔",
+    copied: "Email copied ✔",
     langLabel: "Mudar para português",
     themeLabel: "Toggle light/dark theme",
     menuLabel: "Open menu",
@@ -331,6 +455,7 @@ const i18nElements = document.querySelectorAll("[data-i18n]");
 i18nElements.forEach((el) => (el.dataset.pt = el.innerHTML));
 
 let currentLang = "pt";
+const langToggle = document.getElementById("langToggle");
 
 function setLanguage(lang) {
   currentLang = lang;
@@ -346,82 +471,28 @@ function setLanguage(lang) {
   themeToggle.setAttribute("aria-label", ui.themeLabel);
   navToggle.setAttribute("aria-label", ui.menuLabel);
   document.querySelector(".footer__top").setAttribute("aria-label", ui.topLabel);
-
-  restartTyping();
 }
 
-function getSavedLang() {
-  try {
-    return localStorage.getItem("lang");
-  } catch {
-    return null;
-  }
-}
-
-function saveLang(lang) {
-  try {
-    localStorage.setItem("lang", lang);
-  } catch {
-    // sem armazenamento disponível: só não lembra a escolha
-  }
-}
-
-const langToggle = document.getElementById("langToggle");
 langToggle.addEventListener("click", () => {
   const next = currentLang === "pt" ? "en" : "pt";
   setLanguage(next);
-  saveLang(next);
+  save("lang", next);
 });
 
-// ===== Efeito de digitação no subtítulo =====
-const typedEl = document.getElementById("typed");
-let typingTimer = null;
-let phraseIndex = 0;
-let charIndex = 0;
-let deleting = false;
+setLanguage(getSaved("lang") === "en" ? "en" : "pt");
 
-function type() {
-  const phrases = typedPhrases[currentLang];
-  const current = phrases[phraseIndex];
-  charIndex += deleting ? -1 : 1;
-  typedEl.textContent = current.slice(0, charIndex);
-
-  let delay = deleting ? 40 : 90;
-
-  if (!deleting && charIndex === current.length) {
-    deleting = true;
-    delay = 1800; // pausa com a frase completa
-  } else if (deleting && charIndex === 0) {
-    deleting = false;
-    phraseIndex = (phraseIndex + 1) % phrases.length;
-    delay = 400;
-  }
-
-  typingTimer = setTimeout(type, delay);
-}
-
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function restartTyping() {
-  clearTimeout(typingTimer);
-  phraseIndex = 0;
-  charIndex = 0;
-  deleting = false;
-
-  if (reduceMotion) {
-    typedEl.textContent = typedPhrases[currentLang][0];
-  } else {
-    type();
-  }
-}
-
-setLanguage(getSavedLang() === "en" ? "en" : "pt");
-
-// ===== Cabeçalho com borda ao rolar =====
+// ===== Cabeçalho vira "pílula" ao rolar + barra de progresso =====
 const header = document.getElementById("header");
-window.addEventListener("scroll", () => {
-  header.classList.toggle("scrolled", window.scrollY > 20);
-});
+const progress = document.getElementById("progress");
+
+function onScroll() {
+  header.classList.toggle("scrolled", window.scrollY > 120);
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progress.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+}
+
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
 
 // ===== Animação de entrada dos elementos =====
 const revealObserver = new IntersectionObserver(
@@ -433,7 +504,7 @@ const revealObserver = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.15 }
+  { threshold: 0.12 }
 );
 
 document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
@@ -465,8 +536,7 @@ filters.forEach((button) => {
 
     const category = button.dataset.filter;
     cards.forEach((card) => {
-      const show = category === "todos" || card.dataset.category === category;
-      card.classList.toggle("hidden", !show);
+      card.classList.toggle("hidden", category !== "todos" && card.dataset.category !== category);
     });
   });
 });
@@ -490,44 +560,20 @@ copyBtn.addEventListener("click", async () => {
 // ===== Ano no rodapé =====
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// ===== Efeitos 3D =====
-const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-if (!reduceMotion && finePointer) {
-  // cards inclinam seguindo o mouse, com um reflexo de luz
-  document.querySelectorAll(".card, .skill-group, .edu-card, .about__stats li").forEach((el) => {
-    el.classList.add("tilt");
-    const max = el.matches(".about__stats li") ? 14 : 9;
-
-    el.addEventListener("pointermove", (e) => {
-      if (el.classList.contains("reveal") && !el.classList.contains("visible")) return;
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      el.style.transition = "transform 0.12s ease-out, border-color 0.25s, box-shadow 0.25s";
-      el.style.transform = `perspective(900px) rotateX(${(0.5 - py) * max}deg) rotateY(${(px - 0.5) * max}deg) translateY(-6px)`;
-      el.style.setProperty("--mx", `${px * 100}%`);
-      el.style.setProperty("--my", `${py * 100}%`);
-    });
-
-    el.addEventListener("pointerleave", () => {
-      el.style.transition = "transform 0.5s ease, border-color 0.25s, box-shadow 0.25s";
-      el.style.transform = "";
-    });
-  });
-
-  // janela de código gira seguindo o mouse no topo da página
-  const hero = document.querySelector(".hero");
-  const heroCode = document.querySelector(".hero__code");
-  if (hero && heroCode) {
-    hero.addEventListener("pointermove", (e) => {
-      const r = hero.getBoundingClientRect();
+// ===== Cards de projeto inclinam em 3D seguindo o mouse =====
+if (!reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  cards.forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      if (!card.classList.contains("visible")) return;
+      const r = card.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;
       const py = (e.clientY - r.top) / r.height - 0.5;
-      heroCode.style.transform = `perspective(1000px) rotateY(${-14 + px * 18}deg) rotateX(${6 - py * 12}deg)`;
+      card.style.transition = "transform 0.12s ease-out, border-color 0.25s, background 0.25s";
+      card.style.transform = `perspective(900px) rotateX(${-py * 6}deg) rotateY(${px * 6}deg)`;
     });
-    hero.addEventListener("pointerleave", () => {
-      heroCode.style.transform = "";
+    card.addEventListener("pointerleave", () => {
+      card.style.transition = "transform 0.5s ease, border-color 0.25s, background 0.25s";
+      card.style.transform = "";
     });
-  }
+  });
 }
