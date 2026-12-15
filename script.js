@@ -175,15 +175,15 @@ const translations = {
 
     "hero.tag": "Hello, world! I'm",
     "hero.desc":
-      "Systems Analysis and Development student and IT intern focused on <strong>data, dashboards and automation</strong>. I turn raw data into useful information for decision-making, using Python, SQL and APIs.",
+      "Systems Analysis and Development student focused on <strong>data, dashboards and automation</strong>. I turn raw data into useful information for decision-making, using Python, SQL and APIs.",
     "hero.btnProjects": "See projects",
     "hero.btnContact": "Get in touch",
     "hero.btnCv": "📄 Download résumé",
-    "hero.location": "📍 Juiz de Fora, Brazil · remote IT intern",
+    "hero.location": "📍 Juiz de Fora, Brazil",
 
     "about.title": "About me",
     "about.p1":
-      "I'm a <strong>4th-semester Systems Analysis and Development student at Universidade Estácio de Sá</strong> and an <strong>IT intern at a business consulting firm</strong>, where I work with data organization and cleaning, reports, dashboards and process automation.",
+      "I'm a <strong>4th-semester Systems Analysis and Development student at Universidade Estácio de Sá</strong>, focusing my studies and projects on data organization and cleaning, reports, dashboards and process automation.",
     "about.p2":
       "My foundation is backend: APIs, databases and Python. That's what I used to build a credit risk analysis system from Brazil's Federal Revenue public data, from data processing all the way to lookups in a web interface.",
     "about.p3":
@@ -215,11 +215,6 @@ const translations = {
     "p4.li1": "Responsive website for an artisan coffee shop with brand presentation, full menu and location.",
 
     "exp.title": "Experience",
-    "expI.date": "Dec 2026 – present",
-    "expI.role": "IT Intern",
-    "expI.org": "Business consulting firm (remote)",
-    "expI.desc":
-      "Support with data organization and cleaning, reporting, dashboard creation and automation development with APIs and webhooks. Task and project management on Trello and daily alignment and delivery follow-up meetings.",
     "exp0.date": "project-based",
     "exp0.role": "Freelance Web Developer",
     "exp0.org": "Local businesses",
@@ -264,8 +259,8 @@ const translations = {
 };
 
 const typedPhrases = {
-  pt: ["Dados & Automação", "Python · SQL · APIs", "Estagiário de TI", "Estudante de ADS 🚀"],
-  en: ["Data & Automation", "Python · SQL · APIs", "IT Intern", "Systems Development Student 🚀"],
+  pt: ["Dados & Automação", "Python · SQL · APIs", "Estudante de ADS 🚀"],
+  en: ["Data & Automation", "Python · SQL · APIs", "Systems Development Student 🚀"],
 };
 
 const uiTexts = {
