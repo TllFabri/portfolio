@@ -27,7 +27,7 @@ themeToggle.addEventListener("click", () => {
   saveTheme(next);
 });
 
-// ===== Abertura synthwave (cena no estilo do perfil do Discord) =====
+// ===== Abertura: céu roxo com estrelas e o logo acendendo como letreiro neon =====
 function playIntro() {
   // quem prefere menos animação vê a página direto
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -37,24 +37,18 @@ function playIntro() {
 
   const width = window.innerWidth;
   const height = window.innerHeight;
-  const horizon = Math.round(height * 0.62);
-  const unit = Math.min(width, height);
 
   const intro = document.createElement("div");
   intro.className = "intro";
   intro.setAttribute("aria-hidden", "true");
 
   // canvas na resolução real da tela (fica nítido em celular e em zoom de 125%/150%)
+  const canvas = document.createElement("canvas");
   const dpr = window.devicePixelRatio || 1;
-  const makeCanvas = () => {
-    const c = document.createElement("canvas");
-    c.width = Math.ceil(width * dpr);
-    c.height = Math.ceil(height * dpr);
-    const context = c.getContext("2d");
-    context.scale(dpr, dpr);
-    return [c, context];
-  };
-  const [canvas, ctx] = makeCanvas();
+  canvas.width = Math.ceil(width * dpr);
+  canvas.height = Math.ceil(height * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
   intro.appendChild(canvas);
 
   const logo = document.createElement("div");
@@ -62,234 +56,36 @@ function playIntro() {
   logo.innerHTML = "&lt;tfabri<span>.dev</span>/&gt;";
   intro.appendChild(logo);
 
-  // números "aleatórios" fixos: a cena sai sempre igual
-  let seed = 7;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const stars = Array.from({ length: Math.round((width * height) / 6000) }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    r: 0.4 + Math.random() * 1.2,
+    phase: Math.random() * Math.PI * 2,
+  }));
 
-  // planetas
-  const bigPlanet = { x: width * 0.3, y: horizon * 0.42, r: unit * 0.26 };
-  const smallPlanet = { x: width * 0.78, y: horizon * 0.78, r: unit * 0.09 };
-  const behindPlanet = (x, y) =>
-    Math.hypot(x - bigPlanet.x, y - bigPlanet.y) < bigPlanet.r + 6 ||
-    Math.hypot(x - smallPlanet.x, y - smallPlanet.y) < smallPlanet.r + 6;
+  const sky = ctx.createRadialGradient(width / 2, height * 0.55, 0, width / 2, height * 0.55, Math.hypot(width, height) * 0.6);
+  sky.addColorStop(0, "#2a0b4d");
+  sky.addColorStop(0.5, "#14062a");
+  sky.addColorStop(1, "#07020f");
 
-  // ---- camada fixa: céu, estrelas, planetas e cidade (desenhada uma vez só) ----
-  const [scene, sctx] = makeCanvas();
+  const END = 1.2; // duração total (s)
+  const FADE = 0.35; // últimos segundos: tudo some e revela o site
 
-  const sky = sctx.createLinearGradient(0, 0, 0, horizon);
-  sky.addColorStop(0, "#07021a");
-  sky.addColorStop(0.45, "#1e0840");
-  sky.addColorStop(0.8, "#4a1060");
-  sky.addColorStop(1, "#a12a78");
-  sctx.fillStyle = sky;
-  sctx.fillRect(0, 0, width, horizon);
-
-  sctx.fillStyle = "#ffffff";
-  for (let i = 0; i < Math.round((width * horizon) / 5000); i++) {
-    sctx.globalAlpha = 0.25 + rand() * 0.6;
-    const r = 0.4 + rand() * 1.1;
-    sctx.beginPath();
-    sctx.arc(rand() * width, rand() * horizon * 0.92, r, 0, Math.PI * 2);
-    sctx.fill();
-  }
-  sctx.globalAlpha = 1;
-
-  function drawPlanet(c, p, from, to, glow) {
-    c.save();
-    c.shadowColor = glow;
-    c.shadowBlur = p.r * 0.6;
-    const g = c.createLinearGradient(p.x - p.r, p.y + p.r, p.x + p.r, p.y - p.r);
-    g.addColorStop(0, from);
-    g.addColorStop(1, to);
-    c.fillStyle = g;
-    c.beginPath();
-    c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    c.fill();
-    c.restore();
-  }
-  drawPlanet(sctx, bigPlanet, "#ff4fa3", "#3a1b8f", "rgba(255, 79, 163, 0.55)");
-  drawPlanet(sctx, smallPlanet, "#ff7ac8", "#8a2a9a", "rgba(255, 122, 200, 0.6)");
-
-  // prédios: mais altos nas laterais, como no print
-  let x = -10;
-  while (x < width + 10) {
-    const w = unit * (0.035 + rand() * 0.05);
-    const edge = Math.abs(x + w / 2 - width / 2) / (width / 2); // 0 no centro, 1 nas bordas
-    const h = height * (0.04 + rand() * 0.08 + edge * edge * 0.22);
-    const top = horizon - h;
-
-    sctx.fillStyle = "#12062a";
-    sctx.fillRect(x, top, w, h);
-    sctx.fillStyle = "rgba(177, 140, 255, 0.35)";
-    sctx.fillRect(x, top, w, 1);
-
-    // janelas acesas
-    for (let wy = top + 5; wy < horizon - 4; wy += 6) {
-      for (let wx = x + 3; wx < x + w - 3; wx += 5) {
-        if (rand() < 0.22) {
-          sctx.fillStyle = rand() < 0.6 ? "rgba(94, 224, 255, 0.75)" : "rgba(255, 79, 163, 0.75)";
-          sctx.fillRect(wx, wy, 2, 2);
-        }
-      }
-    }
-    x += w + (rand() < 0.3 ? unit * 0.01 : 0);
-  }
-
-  // estrelas grandes que piscam
-  const sparkles = [];
-  while (sparkles.length < 9) {
-    const sx = rand() * width;
-    const sy = rand() * horizon * 0.6;
-    if (!behindPlanet(sx, sy)) sparkles.push({ x: sx, y: sy, size: 3 + rand() * 4, phase: rand() * 6 });
-  }
-
-  const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-  const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
-
-  const EXIT_START = 1.55; // carro acelera para o horizonte
-  const FADE_START = 1.95; // cena some e revela o site
-  const END = 2.45;
-
-  // ---- desenha a cena no instante t (segundos); devolve false quando acabou ----
   function draw(t) {
-    ctx.clearRect(0, 0, width, height);
-    ctx.drawImage(scene, 0, 0, width, height);
-
-    // brilho das estrelas
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
     ctx.fillStyle = "#ffffff";
-    for (const s of sparkles) {
-      const a = 0.35 + 0.65 * Math.abs(Math.sin(t * 3 + s.phase));
-      const r = s.size * a;
-      ctx.globalAlpha = a;
+    for (const s of stars) {
+      ctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * 4 + s.phase));
       ctx.beginPath();
-      ctx.moveTo(s.x, s.y - r);
-      ctx.quadraticCurveTo(s.x, s.y, s.x + r, s.y);
-      ctx.quadraticCurveTo(s.x, s.y, s.x, s.y + r);
-      ctx.quadraticCurveTo(s.x, s.y, s.x - r, s.y);
-      ctx.quadraticCurveTo(s.x, s.y, s.x, s.y - r);
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    // chão
-    const floor = ctx.createLinearGradient(0, horizon, 0, height);
-    floor.addColorStop(0, "#1a0533");
-    floor.addColorStop(1, "#05010c");
-    ctx.fillStyle = floor;
-    ctx.fillRect(0, horizon, width, height - horizon);
-
-    // grade neon em perspectiva, andando em direção à tela (acelera na saída)
-    const exit = clamp01((t - EXIT_START) / (END - EXIT_START));
-    const travel = t * 1.6 + exit * exit * 6;
-    const depth = height - horizon;
-
-    ctx.save();
-    ctx.strokeStyle = "#ff4fa3";
-    ctx.shadowColor = "#ff4fa3";
-    ctx.shadowBlur = 8;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let i = -14; i <= 14; i++) {
-      ctx.moveTo(width / 2, horizon);
-      ctx.lineTo(width / 2 + i * width * 0.16, height + depth);
-    }
-    const offset = travel % 1;
-    for (let z = 1; z < 16; z++) {
-      const y = horizon + depth / (z - offset + 0.0001);
-      if (y > height + 2) continue;
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-    }
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    // névoa no horizonte: a grade some ao longe em vez de virar uma faixa rosa
-    const haze = ctx.createLinearGradient(0, horizon, 0, horizon + depth * 0.45);
-    haze.addColorStop(0, "rgba(26, 5, 51, 1)");
-    haze.addColorStop(0.35, "rgba(26, 5, 51, 0.75)");
-    haze.addColorStop(1, "rgba(26, 5, 51, 0)");
-    ctx.fillStyle = haze;
-    ctx.fillRect(0, horizon, width, depth * 0.45);
-
-    // linha do horizonte
-    ctx.shadowBlur = 18;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, horizon);
-    ctx.lineTo(width, horizon);
-    ctx.stroke();
-    ctx.restore();
-
-    // carro (visto de trás): sobe da borda, depois some no horizonte
-    const enter = easeInOut(clamp01(t / 0.6));
-    const away = exit * exit;
-    const carScale = 1 - away * 0.9;
-    const carW = Math.min(width * 0.42, unit * 0.55) * carScale;
-    const baseY = height - unit * 0.06 + (1 - enter) * unit * 0.4;
-    const carY = baseY + (horizon + 4 - baseY) * away + Math.sin(t * 40) * 0.6 * (1 - away);
-    drawCar(width / 2, carY, carW);
-
-    // na saída a cena some e dá um leve zoom
-    const fade = easeInOut(clamp01((t - FADE_START) / (END - FADE_START)));
-    intro.style.opacity = String(1 - fade);
-    canvas.style.transform = fade ? `scale(${1 + fade * 0.12})` : "";
-
+    const p = Math.min(Math.max((t - (END - FADE)) / FADE, 0), 1);
+    intro.style.opacity = String(1 - p * p);
     return t < END;
-  }
-
-  function drawCar(cx, bottom, w) {
-    const h = w * 0.34;
-    const top = bottom - h;
-    ctx.save();
-
-    // reflexo no chão
-    const glow = ctx.createRadialGradient(cx, bottom, 0, cx, bottom, w * 0.7);
-    glow.addColorStop(0, "rgba(255, 46, 136, 0.35)");
-    glow.addColorStop(1, "rgba(255, 46, 136, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(cx - w * 0.7, bottom - w * 0.2, w * 1.4, w * 0.4);
-
-    // pneus
-    ctx.fillStyle = "#05010a";
-    ctx.fillRect(cx - w * 0.46, bottom - h * 0.25, w * 0.16, h * 0.25);
-    ctx.fillRect(cx + w * 0.3, bottom - h * 0.25, w * 0.16, h * 0.25);
-
-    // teto e vidro traseiro
-    ctx.fillStyle = "#170a2e";
-    ctx.beginPath();
-    ctx.moveTo(cx - w * 0.3, top + h * 0.38);
-    ctx.lineTo(cx - w * 0.2, top);
-    ctx.lineTo(cx + w * 0.2, top);
-    ctx.lineTo(cx + w * 0.3, top + h * 0.38);
-    ctx.fill();
-    ctx.fillStyle = "rgba(94, 224, 255, 0.25)";
-    ctx.beginPath();
-    ctx.moveTo(cx - w * 0.25, top + h * 0.33);
-    ctx.lineTo(cx - w * 0.17, top + h * 0.06);
-    ctx.lineTo(cx + w * 0.17, top + h * 0.06);
-    ctx.lineTo(cx + w * 0.25, top + h * 0.33);
-    ctx.fill();
-
-    // carroceria
-    ctx.fillStyle = "#1d0c38";
-    ctx.beginPath();
-    ctx.moveTo(cx - w * 0.5, top + h * 0.48);
-    ctx.lineTo(cx - w * 0.42, top + h * 0.36);
-    ctx.lineTo(cx + w * 0.42, top + h * 0.36);
-    ctx.lineTo(cx + w * 0.5, top + h * 0.48);
-    ctx.lineTo(cx + w * 0.48, bottom - h * 0.12);
-    ctx.lineTo(cx - w * 0.48, bottom - h * 0.12);
-    ctx.fill();
-
-    // lanternas neon
-    ctx.shadowColor = "#ff2e88";
-    ctx.shadowBlur = w * 0.08;
-    ctx.fillStyle = "#ff4fa3";
-    ctx.fillRect(cx - w * 0.46, top + h * 0.52, w * 0.92, Math.max(2, h * 0.07));
-    ctx.fillStyle = "#ffd1e8";
-    ctx.fillRect(cx - w * 0.46, top + h * 0.52, w * 0.14, Math.max(2, h * 0.07));
-    ctx.fillRect(cx + w * 0.32, top + h * 0.52, w * 0.14, Math.max(2, h * 0.07));
-    ctx.restore();
   }
 
   draw(0); // tela coberta antes de mostrar a página
