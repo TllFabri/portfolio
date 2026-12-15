@@ -1,30 +1,31 @@
 /* ===== Variáveis de tema ===== */
 :root {
-  --bg: #0d1117;
-  --bg-alt: #161b22;
-  --card: #1c222b;
-  --border: #2a313c;
-  --text: #e6edf3;
-  --text-muted: #9aa5b1;
-  --accent: #f89820;        /* laranja do Java */
-  --accent-2: #6db33f;      /* verde do Spring */
-  --accent-soft: rgba(248, 152, 32, 0.12);
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  /* tema synthwave, nas cores do perfil do Discord */
+  --bg: #0c0614;
+  --bg-alt: #130a20;
+  --card: #1a0f2b;
+  --border: #2e1d47;
+  --text: #eee8f8;
+  --text-muted: #a99bc0;
+  --accent: #ff4fa3;        /* rosa neon */
+  --accent-2: #b18cff;      /* violeta */
+  --accent-soft: rgba(255, 79, 163, 0.13);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 79, 163, 0.08);
   --radius: 14px;
   --header-h: 70px;
 }
 
 [data-theme="light"] {
-  --bg: #f7f8fa;
+  --bg: #faf6fd;
   --bg-alt: #ffffff;
   --card: #ffffff;
-  --border: #e1e5ea;
-  --text: #1b1f24;
-  --text-muted: #57606a;
-  --accent: #d9730d;
-  --accent-2: #4a8f26;
-  --accent-soft: rgba(217, 115, 13, 0.1);
-  --shadow: 0 10px 30px rgba(20, 30, 50, 0.08);
+  --border: #e8dcf3;
+  --text: #1d1029;
+  --text-muted: #63557a;
+  --accent: #d6197c;
+  --accent-2: #6b3fd4;
+  --accent-soft: rgba(214, 25, 124, 0.1);
+  --shadow: 0 10px 30px rgba(60, 20, 90, 0.08);
 }
 
 /* ===== Base ===== */
@@ -311,7 +312,7 @@ html[lang="en"] .lang-btn [data-lang="en"] {
 
 /* janela de código */
 .code-window {
-  background: #0b0f14;
+  background: #0b0612;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -328,8 +329,8 @@ html[lang="en"] .lang-btn [data-lang="en"] {
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  background: #151a21;
-  border-bottom: 1px solid #222a35;
+  background: #160c24;
+  border-bottom: 1px solid #2a1a40;
 }
 
 .code-window__bar span {
@@ -345,21 +346,21 @@ html[lang="en"] .lang-btn [data-lang="en"] {
 .code-window__bar p {
   margin-left: 10px;
   font-size: 0.8rem;
-  color: #8b949e;
+  color: #8a7aa3;
 }
 
 .code-window pre {
   padding: 20px;
   font-size: 0.85rem;
   line-height: 1.7;
-  color: #c9d1d9;
+  color: #ddd3ee;
   overflow-x: auto;
 }
 
-.code-window .k { color: #ff7b72; }
-.code-window .t { color: #79c0ff; }
-.code-window .s { color: #a5d6ff; }
-.code-window .c { color: #8b949e; }
+.code-window .k { color: #ff6ac1; }
+.code-window .t { color: #5ee0ff; }
+.code-window .s { color: #c4a7ff; }
+.code-window .c { color: #7c6a96; }
 
 /* ===== Seções ===== */
 .section {
