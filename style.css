@@ -729,7 +729,7 @@ html[lang="en"] .lang-btn [data-lang="en"] {
   color: var(--accent);
 }
 
-/* ===== Abertura com quadradinhos ===== */
+/* ===== Abertura synthwave ===== */
 /* esconde a página até o JS montar a abertura (e mostra sozinho após 2,5s caso o JS falhe) */
 .intro-loading body > :not(.intro) {
   visibility: hidden;
@@ -740,8 +740,7 @@ html[lang="en"] .lang-btn [data-lang="en"] {
   to { visibility: visible; }
 }
 
-/* os quadradinhos são desenhados num <canvas> pelo script.js:
-   uma imagem só, então não sobram frestas entre eles em nenhum zoom de tela */
+/* a cena é desenhada num <canvas> pelo script.js */
 .intro {
   position: fixed;
   inset: 0;
@@ -753,6 +752,7 @@ html[lang="en"] .lang-btn [data-lang="en"] {
   display: block;
   width: 100%;
   height: 100%;
+  transform-origin: 50% 62%;   /* zoom de saída em direção ao horizonte */
 }
 
 .intro__logo {
@@ -762,20 +762,23 @@ html[lang="en"] .lang-btn [data-lang="en"] {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-bottom: 24vh;        /* fica no céu, acima do horizonte */
   white-space: nowrap;
   font-family: "JetBrains Mono", monospace;
-  font-size: clamp(1.4rem, 5vw, 2.4rem);
+  font-size: clamp(1.4rem, 5vw, 2.6rem);
   font-weight: 600;
-  color: var(--accent);
+  color: #ff4fa3;
+  text-shadow: 0 0 8px rgba(255, 79, 163, 0.9), 0 0 24px rgba(255, 79, 163, 0.6);
   opacity: 0;
 }
 
 .intro.play .intro__logo {
-  animation: logo-in 0.35s ease both, logo-out 0.3s ease 0.6s forwards;
+  animation: logo-in 0.5s ease 0.2s both, logo-out 0.35s ease 1.5s forwards;
 }
 
 .intro__logo span {
-  color: var(--text);
+  color: #eee8f8;
+  text-shadow: 0 0 8px rgba(94, 224, 255, 0.8), 0 0 20px rgba(94, 224, 255, 0.5);
 }
 
 @keyframes logo-in {
